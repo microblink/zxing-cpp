@@ -459,6 +459,11 @@ static const Version* ReadVersion(const BitMatrix& image, int dimension, const P
 
 DetectorResults SampleQR(const BitMatrix& image, const FinderPatternSet& fp)
 {
+	// Both dimension estimation and edge tracing normalize the direction
+	// between finder centers. A zero direction can leave the cursor stuck.
+	if (fp.tl == fp.bl || fp.tl == fp.tr || fp.bl == fp.tr)
+		co_return;
+
 	auto top  = EstimateDimension(image, fp.tl, fp.tr);
 	auto left = EstimateDimension(image, fp.tl, fp.bl);
 
